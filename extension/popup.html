@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es" class="theme-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta id="colorSchemeMeta" name="color-scheme" content="dark" />
+    <title>Loop Chat</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="theme-dark">
+    <!-- Animated Splash Loader -->
+    <div id="splashScreen" class="splash-screen">
+      <div class="splash-card">
+        <div class="splash-logo-wrap">
+          <img id="splashLogo" src="icons/logo-dark.png" alt="Loop Chat" class="splash-logo" />
+          <div class="splash-ring"></div>
+        </div>
+        <div class="splash-title">Loop Chat</div>
+        <div id="splashStatus" class="splash-status">Conectando a la red local y buscando actualizaciones...</div>
+        <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- GitHub Update Banner (shown if remote version > 1.2.1) -->
+    <div id="updateBanner" class="update-banner hidden" role="alert">
+      <div class="update-banner-left">
+        <span class="update-pill">Nueva versión</span>
+        <span id="updateBannerText" class="update-text">Hay una actualización disponible en GitHub.</span>
+      </div>
+      <div class="update-banner-actions">
+        <button id="updateDownloadBtn" type="button" class="btn-primary-xs">Actualizar</button>
+        <a id="updateGithubLink" href="https://github.com/LoopDesk-Dev/Loop-Chat/releases" target="_blank" rel="noreferrer" class="btn-ghost-xs">GitHub</a>
+        <button id="updateDismissBtn" type="button" class="update-close-btn" title="Cerrar aviso">✕</button>
+      </div>
+    </div>
+
+    <!-- Ping Toast Notification -->
+    <div id="pingToast" class="ping-toast hidden">
+      <div id="pingToastAvatar" class="ping-toast-avatar"></div>
+      <div class="ping-toast-body">
+        <div id="pingToastTitle" class="ping-toast-title">Ping recibido</div>
+        <div id="pingToastSub" class="ping-toast-sub">Alguien te ha llamado en la red.</div>
+      </div>
+      <button id="pingToastOpen" type="button" class="btn-primary-xs">Abrir</button>
+      <button id="pingToastClose" type="button" class="btn-icon-xs" title="Cerrar">✕</button>
+    </div>
+
+    <!-- Main Discord 3-Pane App -->
+    <div class="discord-shell">
+      <!-- Column 1: Left Circular Guild Rail -->
+      <nav class="guild-rail" aria-label="Navegación principal">
+        <div class="guild-scroll">
+          <!-- Item 1: Main Logo Home Button (Amigos, Equipos, #general, Mini-grupos, MDs) -->
+          <div class="guild-item-wrap">
+            <span id="pillHome" class="guild-pill active"></span>
+            <button id="railHomeBtn" type="button" class="guild-btn logo-guild active" title="Inicio · Amigos, Equipos y Chat Grupal">
+              <img id="railHomeImg" src="icons/logo-dark.png" alt="Loop Chat" />
+            </button>
+            <span id="homeUnreadBadge" class="rail-red-badge hidden">0</span>
+          </div>
+
+          <!-- Dynamic Unread DM / #general Notification Pins -->
+          <div id="railUnreadPins" class="rail-unread-pins"></div>
+
+          <div class="guild-divider"></div>
+
+          <!-- Forums as Discord Servers -->
+          <div id="railForumServers" class="rail-forum-servers"></div>
+
+          <!-- + Create New Forum Server -->
+          <div class="guild-item-wrap">
+            <button id="railCreateForumBtn" type="button" class="guild-btn action-add" title="Crear nuevo Foro (Servidor)">+</button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Column 2: Channels & DMs Sidebar -->
+      <aside class="channel-sidebar">
+        <div class="search-header">
+          <button id="quickSearchBtn" type="button" class="quick-search-trigger">
+            Busca o inicia conversación
+          </button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <!-- Amigos & Equipos inside Home -->
+          <div class="nav-section">
+            <button id="navFriendsBtn" type="button" class="nav-row">
+              <span class="nav-row-left">
+                <span class="nav-icon">👥</span>
+                <span>Amigos</span>
+              </span>
+              <span id="navPendingBadge" class="row-red-badge hidden">0</span>
+            </button>
+
+            <button id="navPeersBtn" type="button" class="nav-row">
+              <span class="nav-row-left">
+                <span class="nav-icon">🖥️</span>
+                <span>Equipos</span>
+              </span>
+              <span id="navOnlineCount" class="row-count">0</span>
+            </button>
+          </div>
+
+          <!-- #general ALWAYS Pinned #1 -->
+          <div class="section-header-row">
+            <span class="section-label">GRUPO PRINCIPAL</span>
+          </div>
+          <button id="navGroupBtn" type="button" class="nav-row active">
+            <span class="nav-row-left">
+              <span class="nav-hash">#</span>
+              <span class="nav-label-strong">general</span>
+            </span>
+            <span class="row-right-meta">
+              <span id="groupUnreadDot" class="theme-unread-dot hidden"></span>
+              <span id="groupMemberChip" class="row-count">1</span>
+            </span>
+          </button>
+
+          <!-- Mini-grupos -->
+          <div class="section-header-row">
+            <span class="section-label">MINI-GRUPOS</span>
+            <button id="addMiniGroupBtn" type="button" class="section-plus-btn" title="Crear mini-grupo">+</button>
+          </div>
+          <div id="miniGroupsList" class="dm-list"></div>
+
+          <!-- Pin Categories + Sorted Direct Messages -->
+          <div class="section-header-row">
+            <span class="section-label">MENSAJES DIRECTOS</span>
+            <button id="addDmBtn" type="button" class="section-plus-btn" title="Abrir mensaje directo con otro ordenador">+</button>
+          </div>
+          <div id="dmListContainer" class="dm-list"></div>
+        </div>
+      </aside>
+
+      <!-- Floating Bottom-Left Discord User Dock -->
+      <div class="user-dock">
+        <button id="userDockProfileBtn" type="button" class="user-dock-info" title="Mi perfil y descripción">
+          <div class="dock-avatar-wrap">
+            <div id="selfDockAvatar" class="avatar-sm">?</div>
+            <span id="selfStatusDot" class="status-dot offline"></span>
+          </div>
+          <div class="dock-texts">
+            <div id="selfDockName" class="dock-name">Conectando...</div>
+            <div id="selfDockSub" class="dock-sub">Red local</div>
+          </div>
+        </button>
+        <button id="openSettingsBtn" type="button" class="dock-gear-btn" title="Ajustes de Loop Chat">⚙</button>
+      </div>
+
+      <!-- Column 3: Main Stage -->
+      <main class="stage-area">
+        <!-- Context Hotbar (Clean: Loop Chat | Context + Contextual Actions) -->
+        <header class="stage-header">
+          <div class="stage-title-group">
+            <span id="stageIcon" class="stage-icon">#</span>
+            <div class="stage-title-texts">
+              <span id="stageTitle" class="stage-title">general</span>
+              <span id="stageSub" class="stage-sub">Todos los equipos de la red local</span>
+            </div>
+          </div>
+
+          <div class="stage-actions">
+            <!-- Contextual Chat Search -->
+            <div id="chatSearchWrap" class="chat-search-wrap">
+              <input id="chatSearchInput" type="search" placeholder="Buscar en chat..." class="chat-search-input" />
+            </div>
+            <!-- Edit Mini-group or Forum -->
+            <button id="editGroupBtn" type="button" class="stage-action-btn hidden" title="Editar nombre o imagen">Editar</button>
+            <!-- Member list drawer toggle -->
+            <button id="toggleMembersBtn" type="button" class="stage-action-btn" title="Mostrar u ocultar miembros">Miembros</button>
+          </div>
+        </header>
+
+        <!-- Dynamic View Body -->
+        <div class="stage-body">
+          <!-- Chat + Forum Feed Area -->
+          <div id="chatPane" class="chat-pane">
+            <!-- Forum Server Header Banner (when inside a Forum) -->
+            <div id="forumHero" class="forum-hero hidden">
+              <div id="forumHeroAvatar" class="forum-hero-avatar">F</div>
+              <div class="forum-hero-info">
+                <div class="forum-hero-meta">
+                  <span id="forumHeroCat" class="forum-cat-tag">General</span>
+                  <span id="forumHeroAuthor">Por Red Local</span>
+                </div>
+                <h2 id="forumHeroTitle" class="forum-hero-title">Foro</h2>
+                <p id="forumHeroDesc" class="forum-hero-desc"></p>
+              </div>
+              <button id="editForumBtn" type="button" class="btn-ghost-xs">Editar foro</button>
+            </div>
+
+            <!-- Messages Scroll Feed -->
+            <div id="messagesList" class="messages-list"></div>
+
+            <!-- Typing + Pending Reply/Attachments + Composer -->
+            <div id="composerContainer" class="composer-container">
+              <div id="typingIndicator" class="typing-line hidden"></div>
+              <div id="replyBar" class="pending-reply hidden">
+                <span id="replyBarText" class="pending-reply-text"></span>
+                <button id="clearReplyBtn" type="button" class="btn-icon-xs">✕</button>
+              </div>
+              <div id="attachmentsPreview" class="pending-attachments hidden"></div>
+              <div id="composerError" class="composer-error hidden"></div>
+
+              <form id="messageForm" class="composer-bar">
+                <div id="emojiPopover" class="emoji-popover hidden"></div>
+                <input id="fileInput" type="file" multiple accept="image/*,.txt,.pdf,.json,.csv,.md,.zip" class="hidden" />
+                <button id="attachBtn" type="button" class="composer-icon-btn" title="Enviar imagen o archivo">🖼️</button>
+                <button id="emojiBtn" type="button" class="composer-icon-btn" title="Emojis">😊</button>
+                <input id="messageInput" type="text" autocomplete="off" placeholder="Enviar mensaje a #general..." class="composer-input" />
+                <button id="sendBtn" type="submit" class="composer-send-btn">Enviar</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Toggleable Right Member List Drawer (#general & Mini-groups) -->
+          <aside id="membersDrawer" class="members-drawer hidden">
+            <div id="membersDrawerBody" class="members-drawer-scroll"></div>
+          </aside>
+
+          <!-- Amigos View -->
+          <section id="friendsView" class="directory-view hidden">
+            <div class="friends-subtabs">
+              <button type="button" class="subtab-btn active" data-ftab="online">En línea</button>
+              <button type="button" class="subtab-btn" data-ftab="all">Todos</button>
+              <button type="button" class="subtab-btn" data-ftab="pending">
+                Pendiente <span id="pendingSubBadge" class="row-red-badge hidden">0</span>
+              </button>
+              <button type="button" class="subtab-btn accent" data-ftab="add">Añadir amigo</button>
+            </div>
+
+            <div id="friendsSearchRow" class="dir-search-row">
+              <input id="friendsSearchInput" type="search" placeholder="Buscar amigos por nombre o mote..." class="dir-search-input" />
+            </div>
+
+            <div id="friendsAddPanel" class="add-friend-panel hidden">
+              <h3>Añadir amigo</h3>
+              <p>Escribe el nombre de usuario único de esa persona en la red local (distingue usuarios sin mostrar IPs).</p>
+              <form id="addFriendForm" class="add-friend-form">
+                <input id="addFriendUsername" type="text" required maxlength="32" placeholder="Introduce un nombre de usuario exacto..." class="dir-search-input" />
+                <input id="addFriendNote" type="text" maxlength="120" placeholder="Nota opcional..." class="dir-search-input" />
+                <button type="submit" class="btn-primary-sm">Enviar solicitud de amistad</button>
+              </form>
+              <div id="addFriendStatus" class="inline-feedback hidden"></div>
+            </div>
+
+            <div id="friendsListBody" class="dir-list"></div>
+          </section>
+
+          <!-- Equipos View -->
+          <section id="peersView" class="directory-view hidden">
+            <div class="dir-search-row">
+              <input id="peersSearchInput" type="search" placeholder="Buscar equipo o usuario conectado/desconectado..." class="dir-search-input" />
+            </div>
+            <div id="peersListBody" class="dir-list"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Right-Click Context Menu -->
+    <div id="contextMenu" class="context-menu hidden" role="menu"></div>
+
+    <!-- Quick Search / Open DM Modal -->
+    <div id="quickSearchModal" class="modal-backdrop hidden">
+      <div class="modal-card modal-sm">
+        <div class="modal-head">
+          <h3 id="quickSearchTitle">Busca o inicia una conversación</h3>
+          <button type="button" class="modal-close" data-close-modal="quickSearchModal">✕</button>
+        </div>
+        <div class="modal-body">
+          <input id="quickSearchInput" type="search" placeholder="Escribe un nombre, equipo, grupo o foro..." class="field-input" />
+          <div id="quickSearchResults" class="quick-results-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Profile Popup Modal -->
+    <div id="profileModal" class="modal-backdrop hidden">
+      <div class="modal-card modal-sm profile-card">
+        <div class="profile-banner">
+          <button type="button" class="modal-close banner-close" data-close-modal="profileModal">✕</button>
+        </div>
+        <div class="profile-body">
+          <div class="profile-top-row">
+            <div id="profileModalAvatar" class="avatar-xl">?</div>
+            <div id="profileStatusPill" class="status-pill online">En línea</div>
+          </div>
+          <h3 id="profileDisplayName" class="profile-display-name">Usuario</h3>
+          <div id="profileUsernameLine" class="profile-username-line">@usuario · Equipo</div>
+          <div id="profileMoteBadge" class="profile-mote-badge hidden"></div>
+
+          <div class="profile-bio-box">
+            <div class="profile-bio-label">SOBRE MÍ</div>
+            <p id="profileBioText" class="profile-bio-text">Sin descripción todavía.</p>
+          </div>
+
+          <div id="profileActionsRow" class="profile-actions-row"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discord / Vencord Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop hidden">
+      <div class="modal-card settings-card">
+        <aside class="settings-nav">
+          <div class="settings-nav-section">AJUSTES DE USUARIO</div>
+          <button type="button" class="settings-tab-btn active" data-stab="account">Mi cuenta</button>
+          <button type="button" class="settings-tab-btn" data-stab="connection">Conexión y Red</button>
+          <div class="settings-nav-divider"></div>
+          <div class="settings-nav-section">INTERFAZ Y SISTEMA</div>
+          <button type="button" class="settings-tab-btn" data-stab="appearance">Apariencia</button>
+          <button type="button" class="settings-tab-btn" data-stab="notifications">Notificaciones</button>
+          <div class="settings-nav-divider"></div>
+          <div class="settings-nav-section">LOOP CHAT v1.2.1</div>
+          <button type="button" class="settings-tab-btn" data-stab="updates">Actualizaciones GitHub</button>
+          <button type="button" class="settings-tab-btn" data-stab="systems">Navegador y Sistemas</button>
+        </aside>
+
+        <div class="settings-content-wrap">
+          <div class="settings-content-head">
+            <h2 id="settingsPaneTitle">Mi cuenta</h2>
+            <button type="button" class="modal-close" data-close-modal="settingsModal">✕</button>
+          </div>
+
+          <div class="settings-content-body">
+            <!-- Tab: Mi cuenta -->
+            <div id="stab-account" class="settings-pane">
+              <div class="profile-preview-card">
+                <div class="profile-preview-banner"></div>
+                <div class="profile-preview-main">
+                  <div id="settingsPreviewAvatar" class="avatar-lg">?</div>
+                  <div class="profile-preview-meta">
+                    <div id="settingsPreviewName" class="settings-preview-name">Usuario</div>
+                    <div id="settingsPreviewHost" class="settings-preview-host">Equipo</div>
+                  </div>
+                  <label class="btn-primary-xs upload-label">
+                    Subir foto
+                    <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="clearAvatarBtn" type="button" class="btn-ghost-xs">Quitar</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Iconos rápidos</label>
+                <div id="presetAvatarsGrid" class="preset-grid"></div>
+              </div>
+
+              <form id="profileForm" class="field-group">
+                <label for="settingsUsernameInput" class="field-label">Nombre de usuario (único en la red)</label>
+                <div class="inline-row">
+                  <input id="settingsUsernameInput" type="text" maxlength="32" required class="field-input" />
+                  <button type="submit" class="btn-primary-sm">Guardar perfil</button>
+                </div>
+                <label for="settingsBioInput" class="field-label mt-10">Descripción (Sobre mí)</label>
+                <textarea id="settingsBioInput" rows="2" maxlength="160" placeholder="Cuéntale algo al resto de equipos..." class="field-input"></textarea>
+                <div id="profileFormMsg" class="inline-feedback hidden"></div>
+              </form>
+
+              <div class="private-ip-box">
+                <div>
+                  <div class="field-label">Tu IP privada en la red (solo tú puedes verla)</div>
+                  <div id="selfPrivateIpValue" class="private-ip-val">••••••••</div>
+                </div>
+                <button id="toggleSelfIpBtn" type="button" class="btn-ghost-xs">Mostrar mi IP</button>
+              </div>
+            </div>
+
+            <!-- Tab: Conexión y Red -->
+            <div id="stab-connection" class="settings-pane hidden">
+              <div class="info-box">
+                <div class="info-row"><span>Estado</span><strong id="connStatusText">Conectando...</strong></div>
+                <div class="info-row"><span>Hub conectado</span><code id="connHubText">http://localhost:3980</code></div>
+                <div class="info-row"><span>Tu IP privada</span><code id="connSelfIpText">Oculta</code></div>
+              </div>
+
+              <div class="card-block">
+                <div class="card-block-head">
+                  <div>
+                    <h4>Hacer de Host (crear código de red)</h4>
+                    <p>Inicia <code class="inline-code">lan-hub/loop-chat-hub.mjs</code> en Windows o Linux y comparte este código sin exponer IPs públicas.</p>
+                  </div>
+                  <button id="hostActionBtn" type="button" class="btn-primary-sm">Hacer de Host</button>
+                </div>
+                <div id="hostCodeBox" class="host-code-box hidden">
+                  <span id="hostCodeText" class="host-code-val">LC-XXXXXX</span>
+                  <button id="copyHostCodeBtn" type="button" class="btn-ghost-xs">Copiar código</button>
+                </div>
+              </div>
+
+              <form id="connectHubForm" class="card-block">
+                <h4>Unirse a otro servidor / red</h4>
+                <p>Introduce el código fácil (<code class="inline-code">LC-XXXXXX</code>) o dirección del Hub local.</p>
+                <div class="inline-row mt-8">
+                  <input id="hubInput" type="text" placeholder="Ej: LC-XXXXXX o 192.168.1.50:3980" class="field-input" />
+                  <button type="submit" class="btn-primary-sm">Conectar</button>
+                </div>
+                <div class="inline-row mt-8">
+                  <button id="resetHubBtn" type="button" class="btn-ghost-xs">Volver a localhost:3980</button>
+                  <button id="resetLayoutBtn" type="button" class="btn-ghost-xs">Restablecer posición ventana</button>
+                </div>
+                <div id="connFeedback" class="inline-feedback hidden"></div>
+              </form>
+            </div>
+
+            <!-- Tab: Apariencia -->
+            <div id="stab-appearance" class="settings-pane hidden">
+              <p class="muted-note">Cambia entre Oscuro (Negro + Azul #1374F6) y Claro (Blanco + Naranja #EA7D00). Ambos logos se adaptan automáticamente.</p>
+              <div class="theme-cards">
+                <button id="pickDarkThemeBtn" type="button" class="theme-pick-card active">
+                  <span class="theme-chip-dark"><img src="icons/logo-dark.png" alt="Oscuro" /></span>
+                  <div>
+                    <strong>Modo Oscuro</strong>
+                    <span>Negro y Azul (#1374F6)</span>
+                  </div>
+                </button>
+                <button id="pickLightThemeBtn" type="button" class="theme-pick-card">
+                  <span class="theme-chip-light"><img src="icons/logo-light.png" alt="Claro" /></span>
+                  <div>
+                    <strong>Modo Claro</strong>
+                    <span>Blanco y Naranja (#EA7D00)</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tab: Notificaciones -->
+            <div id="stab-notifications" class="settings-pane hidden">
+              <label class="toggle-row">
+                <div>
+                  <strong>Notificaciones del navegador y avisos de Ping</strong>
+                  <span>Muestra alertas cuando recibas mensajes directos o te hagan Ping.</span>
+                </div>
+                <input id="notifyToggle" type="checkbox" checked />
+              </label>
+              <label class="toggle-row">
+                <div>
+                  <strong>Sonido sutil de Ping y mensajes</strong>
+                  <span>Reproduce un tono suave cuando alguien te llama directamente.</span>
+                </div>
+                <input id="soundToggle" type="checkbox" checked />
+              </label>
+            </div>
+
+            <!-- Tab: Actualizaciones GitHub -->
+            <div id="stab-updates" class="settings-pane hidden">
+              <div class="info-box">
+                <div class="info-row"><span>Versión instalada</span><strong id="updCurrentText">v1.2.1</strong></div>
+                <div class="info-row"><span>Última en GitHub</span><strong id="updLatestText">v1.2.1</strong></div>
+                <div class="info-row"><span>Repositorio</span><code>LoopDesk-Dev/Loop-Chat</code></div>
+              </div>
+              <div class="inline-row mt-10">
+                <button id="checkUpdatesNowBtn" type="button" class="btn-primary-sm">Buscar actualizaciones</button>
+                <button id="installUpdateBtn" type="button" class="btn-ghost-xs hidden">Descargar ZIP</button>
+                <a href="https://github.com/LoopDesk-Dev/Loop-Chat/releases" target="_blank" rel="noreferrer" class="btn-ghost-xs">Abrir GitHub</a>
+              </div>
+              <div id="updatesFeedback" class="inline-feedback hidden"></div>
+            </div>
+
+            <!-- Tab: Navegador y Sistemas -->
+            <div id="stab-systems" class="settings-pane hidden">
+              <div class="info-box">
+                <div class="info-row"><span>Navegador actual</span><strong id="sysBrowserText">Detectando...</strong></div>
+                <div class="info-row"><span>Sistema detectado</span><strong id="sysOsText">Linux / Windows</strong></div>
+                <div class="info-row"><span>Compatibilidad</span><strong>Chrome, Edge, Brave, Opera, Firefox y Safari</strong></div>
+              </div>
+              <p class="muted-note mt-10">Usa <code class="inline-code">iniciar-host-mac-linux.sh</code> en PCs Linux/Mac o <code class="inline-code">iniciar-host-windows.bat</code> en Windows para levantar el servidor LAN compartido.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Crear Foro (Servidor) o Editar Foro -->
+    <div id="forumModal" class="modal-backdrop hidden">
+      <div class="modal-card modal-sm">
+        <div class="modal-head">
+          <h3 id="forumModalTitle">Crear nuevo Foro</h3>
+          <button type="button" class="modal-close" data-close-modal="forumModal">✕</button>
+        </div>
+        <form id="forumModalForm" class="modal-body">
+          <label class="field-label">Nombre del Foro</label>
+          <input id="forumTitleInput" type="text" required maxlength="90" placeholder="Ej: Soporte Linux, Juegos LAN..." class="field-input" />
+          <label class="field-label mt-8">Categoría</label>
+          <select id="forumCategoryInput" class="field-input">
+            <option value="General">General</option>
+            <option value="Soporte">Soporte</option>
+            <option value="Proyectos">Proyectos</option>
+            <option value="Avisos">Avisos</option>
+          </select>
+          <label class="field-label mt-8">Descripción</label>
+          <input id="forumDescInput" type="text" maxlength="300" placeholder="¿De qué trata este servidor de foro?" class="field-input" />
+          <label class="field-label mt-8">Imagen del servidor (opcional)</label>
+          <div class="inline-row">
+            <input id="forumIconInput" type="file" accept="image/*" class="field-input" />
+            <button id="forumClearIconBtn" type="button" class="btn-ghost-xs">Quitar</button>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn-ghost-xs" data-close-modal="forumModal">Cancelar</button>
+            <button type="submit" class="btn-primary-sm">Guardar Foro</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Crear o Editar Mini-Grupo -->
+    <div id="miniGroupModal" class="modal-backdrop hidden">
+      <div class="modal-card modal-sm">
+        <div class="modal-head">
+          <h3 id="miniGroupModalTitle">Crear Mini-Grupo</h3>
+          <button type="button" class="modal-close" data-close-modal="miniGroupModal">✕</button>
+        </div>
+        <form id="miniGroupForm" class="modal-body">
+          <label class="field-label">Nombre del grupo</label>
+          <input id="mgNameInput" type="text" required maxlength="48" placeholder="Ej: Equipo Informática" class="field-input" />
+          <label class="field-label mt-8">Imagen del grupo (opcional)</label>
+          <div class="inline-row">
+            <input id="mgAvatarInput" type="file" accept="image/*" class="field-input" />
+            <button id="mgClearAvatarBtn" type="button" class="btn-ghost-xs">Quitar</button>
+          </div>
+          <div id="mgMembersPickerWrap" class="mt-8">
+            <label class="field-label">Selecciona participantes de la red</label>
+            <div id="mgMembersPicker" class="mg-picker-list"></div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn-ghost-xs" data-close-modal="miniGroupModal">Cancelar</button>
+            <button type="submit" class="btn-primary-sm">Guardar Grupo</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Nueva Categoría (Pin DMs) -->
+    <div id="categoryModal" class="modal-backdrop hidden">
+      <div class="modal-card modal-sm">
+        <div class="modal-head">
+          <h3>Añadir categoría</h3>
+          <button type="button" class="modal-close" data-close-modal="categoryModal">✕</button>
+        </div>
+        <form id="categoryForm" class="modal-body">
+          <label class="field-label">Nombre de la categoría</label>
+          <input id="catNameInput" type="text" required maxlength="28" placeholder="Ej: Primary Friends, Trabajo..." class="field-input" />
+          <label class="field-label mt-8">Color</label>
+          <div id="catColorsGrid" class="cat-colors-grid"></div>
+          <div class="modal-foot">
+            <button type="button" class="btn-ghost-xs" data-close-modal="categoryModal">Cancelar</button>
+            <button type="submit" class="btn-primary-sm">Crear categoría</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal: Cambiar Mote Local -->
+    <div id="moteModal" class="modal-backdrop hidden">
+      <div class="modal-card modal-sm">
+        <div class="modal-head">
+          <h3>Cambiar mote (solo tú lo ves)</h3>
+          <button type="button" class="modal-close" data-close-modal="moteModal">✕</button>
+        </div>
+        <form id="moteForm" class="modal-body">
+          <p class="muted-note">Ponle un apodo local a este usuario. Solo aparecerá en tu pantalla.</p>
+          <input id="moteInput" type="text" maxlength="32" placeholder="Deja vacío para usar su nombre real" class="field-input mt-8" />
+          <div class="modal-foot">
+            <button type="button" class="btn-ghost-xs" data-close-modal="moteModal">Cancelar</button>
+            <button type="submit" class="btn-primary-sm">Guardar mote</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Image Lightbox -->
+    <div id="lightboxModal" class="modal-backdrop hidden">
+      <div class="lightbox-wrap">
+        <button type="button" class="modal-close lightbox-close" data-close-modal="lightboxModal">✕</button>
+        <img id="lightboxImg" src="" alt="" />
+        <div id="lightboxCaption" class="lightbox-caption"></div>
+      </div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

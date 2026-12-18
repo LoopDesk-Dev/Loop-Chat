@@ -1,0 +1,7 @@
+{
+  "version": "1.2.2",
+  "defaultHubUrl": "http://localhost:3980",
+  "localLanFallback": "http://localhost:3980",
+  "localDevUrl": "http://localhost:3000",
+  "cloudHubUrl": "https://ais-dev-a33t3yattygzqh3roj46yl-149095110272.europe-west2.run.app"
+}

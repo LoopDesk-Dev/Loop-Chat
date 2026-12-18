@@ -1,0 +1,6 @@
+{
+  "name": "Loop Chat",
+  "description": "Extensión multi-navegador y chat en tiempo real para comunicarse con cualquier ordenador de la red local.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

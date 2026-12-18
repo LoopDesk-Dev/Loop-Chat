@@ -1,0 +1,37 @@
+================================================================
+LOOP CHAT v1.3.0 — INSTALACIÓN MULTI-NAVEGADOR (LINUX Y WINDOWS)
+================================================================
+
+1. INSTALAR EN CHROME, EDGE, BRAVE Y OPERA
+   a) Descomprime este archivo ZIP en una carpeta permanente.
+   b) Abre en la barra de direcciones:
+      - Chrome / Brave: chrome://extensions
+      - Edge:           edge://extensions
+      - Opera:          opera://extensions
+   c) Activa el "Modo de desarrollador" (esquina superior derecha).
+   d) Haz clic en "Cargar descomprimida" y selecciona esta carpeta.
+
+2. INSTALAR EN MOZILLA FIREFOX
+   a) Entra en about:debugging#/runtime/this-firefox
+   b) Pulsa "Cargar complemento temporal" y elige el archivo manifest.json.
+
+3. INSTALAR EN SAFARI (macOS)
+   - En Safari > Ajustes > Avanzado activa "Mostrar funciones para desarrolladores".
+   - Usa "xcrun safari-web-extension-converter ." sobre esta carpeta.
+
+4. IDENTIDAD PERSISTENTE Y ESTADOS DE PERFIL (v1.3.0)
+   - Al iniciar por primera vez se asigna automáticamente un código único Anonimo_XXXXX
+     y se guarda de forma permanente (no volverá a preguntarte tras reiniciar o actualizar).
+   - Pincha tu perfil abajo a la izquierda para cambiar tu estado o activar No molestar:
+     * Conectado (verde):      PC con la extensión activa.
+     * Ausente (naranja):      PC encendido sin extensión activa (o modo Ausente).
+     * No molestar (rojo):     Silencia notificaciones y pings (combinable con cualquier estado).
+     * Desconectado (gris):    PC apagado en la red o modo Invisible.
+
+5. ACTIVAR EL HUB EN TU RED LOCAL (WINDOWS Y LINUX)
+   - Windows: Abre lan-hub/ y haz doble clic en "iniciar-host-windows.bat".
+   - Linux / Mac: Ejecuta "bash lan-hub/iniciar-host-mac-linux.sh" o "node lan-hub/loop-chat-hub.mjs".
+   - Se crea un único servidor compartido para todos los ordenadores de tu red local
+     (soporta 30+ PCs simultáneos en #general, MDs, Mini-grupos, Amigos y Foros).
+   - Tu dirección IP nunca es visible para otros usuarios: solo tú puedes verla en Ajustes.
+================================================================

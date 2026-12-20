@@ -1,0 +1,21 @@
+# Servicio systemd para Linux (VPS / Raspberry).
+# Instalación:  sudo cp loop-chat-server.service /etc/systemd/system/
+#               sudo nano /etc/systemd/system/loop-chat-server.service   (cambia CLAVE y DOMINIO)
+#               sudo systemctl daemon-reload && sudo systemctl enable --now loop-chat-server
+[Unit]
+Description=Loop Chat - Servidor
+After=network-online.target
+
+[Service]
+User=loopchat
+WorkingDirectory=/opt/loop-chat
+Environment=LOOP_DATA_DIR=/var/lib/loop-chat
+Environment=LOOP_SERVER_KEY=CAMBIA_ESTA_CLAVE
+Environment=LOOP_PUBLIC_URL=https://chat.midominio.com
+Environment=LOOP_TRUST_PROXY=1
+ExecStart=/usr/bin/node /opt/loop-chat/loop-chat-hub.mjs --server
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

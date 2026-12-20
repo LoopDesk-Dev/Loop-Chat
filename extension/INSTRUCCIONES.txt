@@ -1,0 +1,44 @@
+================================================================
+LOOP CHAT v2.0.2 — INSTALACIÓN (Chrome, Edge, Brave, Opera y Firefox)
+================================================================
+Guía completa y sin tecnicismos: GUIA-PARA-TODOS.md
+(también dentro de la extensión: Ajustes › Guía paso a paso)
+
+1) INSTALAR LA EXTENSIÓN
+   Chrome / Edge / Brave / Opera: abre chrome://extensions (edge:// u opera://),
+     activa "Modo de desarrollador" > "Cargar descomprimida" y elige esta carpeta.
+   Firefox: about:debugging#/runtime/this-firefox > "Cargar complemento temporal" > manifest.json.
+
+2) ELIGE CÓMO CONECTARTE (Ajustes › Conexión y Red, o en la pantalla de bienvenida)
+   🏠 RED LOCAL  — hablas con gente de tu mismo Wi-Fi/oficina, sin internet.
+        Necesitas Node.js 18+ (nodejs.org) y el agente de la carpeta lan-hub/:
+          Windows:    doble clic en lan-hub/instalar-autoarranque-windows.bat
+          Mac/Linux:  bash lan-hub/instalar-autoarranque-mac-linux.sh
+        Cada persona lo hace en su ordenador. Se encuentran solos.
+   🌐 SERVIDOR   — hablas con gente de cualquier sitio, por internet. No instalas nada:
+        pegas el "código de invitación" (LC1-...) que te dé el administrador.
+        ¿Quieres crear tu servidor? Mira server/LEEME-SERVIDOR.md
+
+3) TU PERFIL (solo la primera vez)
+   Eliges nombre de usuario (único), descripción, foto y color. Se guarda en el navegador.
+
+NOVEDADES v2.0.2
+   - Avatares por defecto: si creas el perfil SIN foto, Loop Chat te asigna un animal (pitón, armadillo, iguana,
+     quagga, mofeta o mapache) con un color de fondo. Es siempre el mismo para ti. No están entre los
+     "iconos rápidos": no se pueden elegir, solo se asignan solos.
+   - Banner con imagen o GIF animado (Ajustes › Mi cuenta). GIF hasta 0,9 MB; PNG/JPG/WebP se ajustan solos.
+   - Estado personalizado (ej. "🎮 Jugando") visible en la lista de miembros y en tu perfil.
+   - Indicador "X está escribiendo..." (MD y chat general), también entre ordenadores distintos.
+   - Separadores de día ("Hoy", "Ayer"...), borradores por chat y atajo Ctrl+K para buscar conversaciones.
+   - Color de acento (7 colores), modo compacto y horas de silencio programadas.
+   - Mejora visual general: animaciones suaves, desenfoque en ventanas, compositor y mensajes más cuidados,
+     pantalla de bienvenida renovada, barras de desplazamiento finas y tarjetas más limpias.
+   - Corregido: los mensajes grandes (banners, imágenes, archivos) se perdían porque el navegador los parte
+     en trozos y el agente solo leía el primero. Ahora se recomponen.
+   - Todo lo de la 2.0.1: modo Servidor (internet) con clave y código de invitación, guía paso a paso,
+     "Probar mi conexión", copias de seguridad y privacidad.
+
+NOTAS
+   - Redes con "aislamiento de clientes" (Wi-Fi de invitados) impiden el modo Red local: usa Servidor.
+   - En modo Servidor, usa HTTPS y una clave larga.
+================================================================

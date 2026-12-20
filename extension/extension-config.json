@@ -1,0 +1,6 @@
+{
+  "version": "2.0.2",
+  "defaultHubUrl": "http://127.0.0.1:3980",
+  "localAgentUrl": "http://127.0.0.1:3980",
+  "p2p": true
+}

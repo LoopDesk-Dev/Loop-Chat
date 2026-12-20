@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "loop-chat@loopdesk.dev": {
+      "updates": [
+        {
+          "version": "2.0.2",
+          "update_link": "https://github.com/LoopDesk-Dev/Loop-Chat/releases/latest/download/Loop-Chat-Extension-v2.0.2.zip"
+        }
+      ]
+    }
+  }
+}

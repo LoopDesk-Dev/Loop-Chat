@@ -1,0 +1,34 @@
+# Servidor Loop Chat con HTTPS automático (Caddy).
+# 1) Copia .env.example como .env y rellénalo.   2) docker compose up -d
+services:
+  loopchat:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    environment:
+      LOOP_SERVER_KEY: ${LOOP_SERVER_KEY:-}
+      LOOP_PUBLIC_URL: https://${LOOP_DOMAIN}
+      LOOP_TRUST_PROXY: "1"
+    volumes:
+      - loopchat-data:/data
+    expose:
+      - "3980"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      LOOP_DOMAIN: ${LOOP_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - loopchat
+
+volumes:
+  loopchat-data:
+  caddy-data:

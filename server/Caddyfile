@@ -1,0 +1,4 @@
+# HTTPS automático: Caddy consigue y renueva el certificado él solo.
+{$LOOP_DOMAIN} {
+    reverse_proxy loopchat:3980
+}
